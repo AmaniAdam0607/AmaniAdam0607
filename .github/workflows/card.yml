@@ -1,0 +1,23 @@
+name: Profile card
+on:
+  schedule:
+    - cron: "17 3 * * *"   # every night
+  workflow_dispatch:
+  push:
+    paths: [gen.py, .github/workflows/card.yml]
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 gen.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit the card if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile.svg
+          git diff --cached --quiet || { git commit -m "Profile card: $(date -u +%F)"; git push; }
